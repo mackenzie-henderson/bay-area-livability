@@ -1,16 +1,23 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description"
-    content="Explore how monthly rent and everyday amenity access vary across Bay Area ZIP codes." />
-  <title>The Neighborhood Tradeoff — Bay Area Livability Explorer</title>
-  <link rel="stylesheet" href="{{url_for('static', filename='style/main.css')}}" />
-</head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bay Area rent change, 2022–2026</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css') }}">
+</head>
 <body>
+
+  <!-- Main map interface -->
+  <main>
+    <div id="load-status" role="status">Loading the interactive Bay Area explorer…</div>
+    <div id="map-root" aria-label="Map of rent change by ZIP code"></div>
+  </main>
+
   <!-- Search: ZIP code lookup -->
   <form id="zip-search" class="panel search" role="search" autocomplete="off" novalidate>
     <label for="zip-input" class="visually-hidden">Find a ZIP code</label>
@@ -20,11 +27,6 @@
     <button type="submit">Go to ZIP</button>
     <p id="zip-status" class="search-status" role="status" aria-live="polite"></p>
   </form>
-  <!-- Main map interface -->
-  <main>
-    <div id="load-status" role="status">Loading the interactive Bay Area explorer…</div>
-    <div id="dashboard-root"></div>
-  </main>
 
   <!-- Collapsible config menu (native <details>, so it works without JS) -->
   <details id="settings" class="panel settings" open>
@@ -32,31 +34,43 @@
 
     <div class="settings-body">
       <div class="field">
+        <label for="overlay-select">Overlay</label>
+        <!-- JS fills the options (labels include the data years from the server) -->
+        <select id="overlay-select" name="overlay"></select>
+      </div>
+
+      <!-- Shown only when the amenities overlay is selected -->
+      <fieldset id="amenity-options" class="amenity-options" hidden>
+        <legend>Include these amenity types</legend>
+        <label><input type="checkbox" name="amenity" value="Grocery_Per_Sq_Mile" checked> Grocery</label>
+        <label><input type="checkbox" name="amenity" value="Food_Drink_Per_Sq_Mile" checked> Food and drink</label>
+        <label><input type="checkbox" name="amenity" value="Healthcare_Per_Sq_Mile" checked> Healthcare</label>
+        <label><input type="checkbox" name="amenity" value="Education_Per_Sq_Mile" checked> Education</label>
+        <label><input type="checkbox" name="amenity" value="Recreation_Per_Sq_Mile" checked> Recreation</label>
+      </fieldset>
+
+      <div class="field">
         <label for="theme-select">Color theme</label>
         <select id="theme-select" name="theme">
-          <!-- value = the d3 interpolator name, e.g. d3["interpolate" + value] -->
-          <option value="Viridis" selected>Viridis</option> 
-          <option value="Plasma">Plasma</option>
-          <option value="Cividis">Cividis</option>
-          <option value="YlOrRd">Yellow to red</option>
-          <option value="Blues">Blues</option>
-          <option value="RdYlBu">Red to blue (reversed)</option>
+          <option value="RdYlGn" selected>Green-Yellow-Red</option>
+          <option value="PiYG">Green-Pink</option>
+          <option value="PuOr">Orange-Purple</option>
         </select>
       </div>
 
       <div class="field">
         <label for="opacity-range">
-          ZIP code opacity
-          <output id="opacity-output" for="opacity-range">75%</output>
+          Opacity
+          <output id="opacity-output" for="opacity-range">66%</output>
         </label>
-        <input id="opacity-range" name="opacity" type="range" min="0.1" max="1" step="0.05" value="0.75">
+        <input id="opacity-range" name="opacity" type="range" min="0" max="1" step="0.05" value="0.66">
       </div>
     </div>
   </details>
 
-  <!-- Legend: JS can drop a Plot.legend() / custom gradient in here -->
+  <!-- Legend: title and gradient are drawn by JS for the selected overlay -->
   <section id="legend" class="panel legend" aria-label="Legend">
-    <h2>Rent increase, 2022 to 2026</h2>
+    <h2 id="legend-title"></h2>
     <div id="legend-scale"></div>
   </section>
 
@@ -64,15 +78,11 @@
   <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
   <p class="attribution">
-    Bay Area Livability Explorer · UC Berkeley DATASCI 209 project · Basemap ©
-    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
-      OpenStreetMap contributors
-    </a>
+    Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
   </p>
 
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3-tile@1"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </body>
-
 </html>

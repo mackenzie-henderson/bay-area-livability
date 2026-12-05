@@ -12,14 +12,14 @@ def index():
 
 @app.route("/robots.txt")
 def serve_static_file():
-    return send_from_directory(app.static_folder, request.path[1:])
+    return send_from_directory(app.static_folder, request.path[1:]) # type: ignore
 
 
 # Errors
 
 @app.errorhandler(404)
 def page_not_found(e):
-    return "Page not found"
+    return "Page not found", 404
 
 
 if __name__ == "__main__":
