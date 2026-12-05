@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description"
+    content="Explore how monthly rent and everyday amenity access vary across Bay Area ZIP codes." />
+  <title>The Neighborhood Tradeoff — Bay Area Livability Explorer</title>
+  <link rel="stylesheet" href="{{url_for('static', filename='style/main.css')}}" />
+</head>
+
+<body>
+  <!-- Search: ZIP code lookup -->
+  <form id="zip-search" class="panel search" role="search" autocomplete="off" novalidate>
+    <label for="zip-input" class="visually-hidden">Find a ZIP code</label>
+    <input id="zip-input" name="zip" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}"
+      placeholder="Find a ZIP code, e.g. 94110" list="zip-options" aria-describedby="zip-status">
+    <datalist id="zip-options"><!-- JS: one <option value="94110"> per ZIP --></datalist>
+    <button type="submit">Go to ZIP</button>
+    <p id="zip-status" class="search-status" role="status" aria-live="polite"></p>
+  </form>
+  <!-- Main map interface -->
+  <main>
+    <div id="load-status" role="status">Loading the interactive Bay Area explorer…</div>
+    <div id="dashboard-root"></div>
+  </main>
+
+  <!-- Collapsible config menu (native <details>, so it works without JS) -->
+  <details id="settings" class="panel settings" open>
+    <summary>Map settings</summary>
+
+    <div class="settings-body">
+      <div class="field">
+        <label for="theme-select">Color theme</label>
+        <select id="theme-select" name="theme">
+          <!-- value = the d3 interpolator name, e.g. d3["interpolate" + value] -->
+          <option value="Viridis" selected>Viridis</option> 
+          <option value="Plasma">Plasma</option>
+          <option value="Cividis">Cividis</option>
+          <option value="YlOrRd">Yellow to red</option>
+          <option value="Blues">Blues</option>
+          <option value="RdYlBu">Red to blue (reversed)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="opacity-range">
+          ZIP code opacity
+          <output id="opacity-output" for="opacity-range">75%</output>
+        </label>
+        <input id="opacity-range" name="opacity" type="range" min="0.1" max="1" step="0.05" value="0.75">
+      </div>
+    </div>
+  </details>
+
+  <!-- Legend: JS can drop a Plot.legend() / custom gradient in here -->
+  <section id="legend" class="panel legend" aria-label="Legend">
+    <h2>Rent increase, 2022 to 2026</h2>
+    <div id="legend-scale"></div>
+  </section>
+
+  <!-- Hover tooltip (replaces SVG <title> if you want styled tooltips) -->
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <p class="attribution">
+    Bay Area Livability Explorer · UC Berkeley DATASCI 209 project · Basemap ©
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+      OpenStreetMap contributors
+    </a>
+  </p>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-tile@1"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</body>
+
+</html>
