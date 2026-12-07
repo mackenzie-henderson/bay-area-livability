@@ -28,9 +28,9 @@ The website is exploratory and does not establish causal relationships or recomm
 
 UC Berkeley School of Information — DATA 209
 
-- Eve — geographic visualization and interactive map
-- Molly Jenkins — historical rental trends
-- Mackenzie Henderson — amenity exploration, neighborhood comparison, and integrated website
+- Eve Picker
+- Molly Jenkins
+- Mackenzie Henderson
 
 ## Technology
 
